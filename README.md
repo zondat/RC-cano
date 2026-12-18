@@ -9,3 +9,10 @@ This is the schematics:
 <img width="709" height="607" alt="image" src="https://github.com/user-attachments/assets/79cb1bda-6816-4993-abd8-867c58a48b1b" />
 
 
+The hardest resides on coding, to fully control CH32, we need to use MounRiver Studio, which in my opinion, is another Eclipse-based tool, but It's really fast, even more than the original Eclipse.
+<img width="1917" height="1041" alt="image" src="https://github.com/user-attachments/assets/93e231d7-f048-47d5-a189-df4408174c3c" />
+It will be familiar for the ones who are familiar with Eclipse.    
+
+One thing NOT TO FORGET: To change from C project to C++ project:
+(1) Look into the Toolbar -> Project -> Switch Project type (C/C++)
+(2) Change main.c --> main.cpp, and other libraries must also have ".hpp" and ".cpp" extension
