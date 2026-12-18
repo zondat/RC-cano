@@ -16,6 +16,6 @@ It will be familiar for the ones who are familiar with Eclipse.
 To add external libraryies, declare the path to these libraries in "Properties" of the project, tab "Include"
 <img width="1253" height="756" alt="image" src="https://github.com/user-attachments/assets/1c0be6aa-ecd2-4b9e-9c56-be198d3a533f" />
 
-One thing NOT TO FORGET: To change from C project to C++ project:
-(1) Look into the Toolbar -> Project -> Switch Project type (C/C++)
+One thing NOT TO FORGET: To change from C project to C++ project:   
+(1) Look into the Toolbar -> Project -> Switch Project type (C/C++)   
 (2) Change main.c --> main.cpp, and other libraries must also have ".hpp" and ".cpp" extension
