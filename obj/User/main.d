@@ -23,7 +23,9 @@ User/main.o: ../User/main.cpp d:/MounRiver/CH32M007E8R/Debug/debug.h \
  d:/MounRiver/CH32M007E8R/Peripheral/inc/ch32v00X.h \
  d:/MounRiver/CH32M007E8R/Libs/LED/led.hpp \
  d:/MounRiver/CH32M007E8R/Peripheral/inc/ch32v00x.h \
- d:/MounRiver/CH32M007E8R/Libs/RF24/rf24.hpp
+ d:/MounRiver/CH32M007E8R/Libs/RF24/rf24.hpp \
+ d:/MounRiver/CH32M007E8R/Libs/RF24/rfmessage.hpp \
+ d:/MounRiver/CH32M007E8R/Libs/Motor/motor.hpp
 d:/MounRiver/CH32M007E8R/Debug/debug.h:
 d:/MounRiver/CH32M007E8R/Peripheral/inc/ch32v00X.h:
 d:/MounRiver/CH32M007E8R/Core/core_riscv.h:
@@ -50,3 +52,5 @@ d:/MounRiver/CH32M007E8R/Peripheral/inc/ch32v00X.h:
 d:/MounRiver/CH32M007E8R/Libs/LED/led.hpp:
 d:/MounRiver/CH32M007E8R/Peripheral/inc/ch32v00x.h:
 d:/MounRiver/CH32M007E8R/Libs/RF24/rf24.hpp:
+d:/MounRiver/CH32M007E8R/Libs/RF24/rfmessage.hpp:
+d:/MounRiver/CH32M007E8R/Libs/Motor/motor.hpp:

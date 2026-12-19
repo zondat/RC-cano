@@ -41,6 +41,7 @@ SUBDIRS := \
 Core \
 Debug \
 Libs/LED \
+Libs/Motor \
 Libs/RF24 \
 Peripheral/src \
 Startup \

@@ -34,6 +34,7 @@ FORCE:
 -include Startup/subdir.mk
 -include Peripheral/src/subdir.mk
 -include Libs/RF24/subdir.mk
+-include Libs/Motor/subdir.mk
 -include Libs/LED/subdir.mk
 -include Debug/subdir.mk
 -include Core/subdir.mk

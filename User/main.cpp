@@ -25,11 +25,15 @@
 #include "debug.h"
 #include "LED/led.hpp"
 #include "RF24/rf24.hpp"
+#include "RF24/rfmessage.hpp"
+
 
 Led *led = nullptr;
 
 /* Global define */
-RF24* radio = nullptr;
+RF24 *radio = nullptr;
+RfMessage msg;
+uint64_t address = 0x65646F4E31ULL;
 
 /* Global Variable */
 vu8 val;
@@ -75,27 +79,11 @@ void USARTx_CFG(void)
  *
  * @return  none
  */
+#include "Motor/motor.hpp"
+Motor *motorLeft = nullptr, *motorRight = nullptr;
 
-
-/* LO1 (PA0) v¨¤ LO2 (PA2) m? ho¨¤n to¨¤n */
-void Motor_LO_Init(void)
-{
-    GPIO_InitTypeDef GPIO_InitStructure = {0};
-
-    RCC_PB2PeriphClockCmd(RCC_PB2Periph_GPIOA | RCC_PB2Periph_AFIO, ENABLE);
-
-    AFIO->PCFR1 &= ~(0x3 << 6);
-    AFIO->PCFR1 |= (0x4 << 6); /* 0100 */
-
-    /* PA0 = LO1, PA2 = LO2, c?u h¨¬nh l¨¤ ??u ra push-pull */
-    GPIO_InitStructure.GPIO_Pin = GPIO_Pin_0 | GPIO_Pin_2;
-    GPIO_InitStructure.GPIO_Mode = GPIO_Mode_Out_PP;
-    GPIO_InitStructure.GPIO_Speed = GPIO_Speed_30MHz;
-    GPIO_Init(GPIOA, &GPIO_InitStructure);
-
-    /* Xu?t m?c cao li¨ºn t?c, t??ng ???ng "m? ho¨¤n to¨¤n" */
-    GPIO_SetBits(GPIOA, GPIO_Pin_0 | GPIO_Pin_2);
-}
+#define JITTER 200
+#define PPM_MID (PPM_MAX + PPM_MIN) / 2
 
 int main(void)
 {
@@ -106,42 +94,66 @@ int main(void)
     led = new Led(GPIOA, GPIO_Pin_5);
     led->init();
 
+    motorLeft = new Motor(GPIOA, GPIO_Pin_0);
+    motorLeft->init();
+    motorRight = new Motor(GPIOA, GPIO_Pin_2);
+    motorRight->init();
+
     radio = new RF24(GPIOD, GPIO_Pin_2,
-                    GPIOA, GPIO_Pin_4,
-                    GPIOD, GPIO_Pin_4,
-                    GPIOD, GPIO_Pin_6,
-                    GPIOD, GPIO_Pin_5,
-                    SPI1,
-                    GPIO_PartialRemap4_SPI1);
+                     GPIOA, GPIO_Pin_4,
+                     GPIOD, GPIO_Pin_4,
+                     GPIOD, GPIO_Pin_6,
+                     GPIOD, GPIO_Pin_5,
+                     SPI1,
+                     GPIO_PartialRemap4_SPI1);
 
-    if (!radio->begin()) led->isError();
-    else led->isReady();
+    while(!radio->begin()) led->isError();
+    led->isReady();
 
-    
+    // // radio->setChannel(76);
+    radio->setPayloadSize(sizeof(RfMessage)); /* 32 byte */
+    radio->setDataRate(RF24_1MBPS);
+    radio->setPALevel(RF24_PA_LOW);
+    radio->setAutoAck(true);
 
-    // RCC_PB2PeriphClockCmd(RCC_PB2Periph_GPIOA, ENABLE);
-    // GPIO_InitTypeDef g = {0};
-    // g.GPIO_Pin   = GPIO_Pin_5;
-    // g.GPIO_Mode  = GPIO_Mode_Out_PP;
-    // g.GPIO_Speed = GPIO_Speed_30MHz;
-    // GPIO_Init(GPIOA, &g);
-    // GPIO_SetBits(GPIOA, GPIO_Pin_5);
- 
-    // while(1) {
-    //     GPIO_SetBits(GPIOA, GPIO_Pin_5);
-    //     Delay_Ms(500);
-    //     GPIO_ResetBits(GPIOA, GPIO_Pin_5);
-    //     Delay_Ms(500);
-    // }
-    
-    // uint8_t attempt = 3;
-    // led.init();
-    // led.isReady();
-    
-    // if (attempt>0) led.isReady();
-    // else led.isError();
-    // // radio.begin();
-    //     // Motor_LO_Init();
+    uint8_t pipe = 1;
+    radio->openReadingPipe(pipe, address);
+    radio->startListening();
 
-    while(1);
+    while(1)
+    {
+        if(radio->available())
+        {
+            radio->read((uint8_t *)&msg, sizeof(RfMessage));
+            if(msg.channels[CHN_ARM] && msg.channels[CHN_THRUST] > PPM_MIN + JITTER)
+            {
+                if(msg.channels[CHN_AILERON] < PPM_MID - JITTER)
+                {
+                    motorLeft->off();
+                    motorRight->on();
+                }
+                else if(msg.channels[CHN_AILERON] > PPM_MID + JITTER)
+                {
+                    motorLeft->on();
+                    motorRight->off();
+                }
+                else
+                {
+                    motorLeft->on();
+                    motorRight->on();
+                }
+            }
+            else
+            {
+                motorLeft->off();
+                motorRight->off();
+            }
+        }
+        else
+        {
+            motorLeft->off();
+            motorRight->off();
+        }
+        Delay_Ms(35);
+    }
 }

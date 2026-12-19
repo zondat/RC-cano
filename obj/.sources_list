@@ -9,9 +9,11 @@
 
 
 
+
 ../Core/core_riscv.c
 ../Debug/debug.c
 ../Libs/LED/led.cpp
+../Libs/Motor/motor.cpp
 ../Libs/RF24/rf24.cpp
 ../Peripheral/src/ch32v00X_adc.c
 ../Peripheral/src/ch32v00X_dbgmcu.c
